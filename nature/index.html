@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>20题看你的本心底色</title>
+<style>
+  :root {
+    --bg: #0f0f11;
+    --card: #19191c;
+    --line: #2b2b30;
+    --ink: #f4f4f5;
+    --sub: #a1a1aa;
+    --red: #e05a5a;
+    --red-deep: #c94444;
+    --red-soft: rgba(224, 90, 90, .14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 50% 0%, #1c1416 0%, var(--bg) 52%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  .app { max-width: 560px; margin: 0 auto; padding: 24px 18px 48px; }
+  .screen { display: none; animation: fadeIn .3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero {
+    background: linear-gradient(180deg, #1d1a1c 0%, #151517 100%);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 38px 24px 30px;
+    text-align: center;
+    margin-top: 26px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
+  }
+  .badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border: 1px solid rgba(224,90,90,.35);
+    border-radius: 999px;
+    color: #f08b8b;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 30px; line-height: 1.35; margin: 0 0 12px; font-weight: 800; letter-spacing: 1px; }
+  h1 .red { color: var(--red); }
+  .sub { color: var(--sub); font-size: 14px; line-height: 1.8; margin: 0 0 22px; }
+  .seven {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    margin-bottom: 26px;
+  }
+  .seven span {
+    background: #202024;
+    border: 1px solid var(--line);
+    color: #d4d4d8;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+    color: #fff;
+    box-shadow: 0 12px 24px rgba(201,68,68,.28);
+  }
+  .btn:active { transform: scale(.99); }
+  .btn.ghost { margin-top: 12px; background: #202024; color: #e4e4e7; border: 1px solid var(--line); box-shadow: none; }
+  .note { font-size: 12px; color: #71717a; margin-top: 18px; line-height: 1.7; }
+
+  .quiz-top { margin: 12px 0 18px; }
+  .progress-head { display: flex; justify-content: space-between; color: var(--sub); font-size: 13px; margin-bottom: 8px; }
+  .progress-track { height: 7px; border-radius: 999px; background: #26262b; overflow: hidden; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f08b8b, var(--red)); transition: width .25s ease; }
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 24px 20px 20px;
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .q-index { font-size: 12px; color: var(--red); font-weight: 700; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .q-text { font-size: 20px; line-height: 1.55; font-weight: 700; margin: 0 0 20px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: #141416;
+    color: #e4e4e7;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.5;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .option:active, .option.selected {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: #fff;
+  }
+  .back-row { margin-top: 12px; text-align: center; }
+  .text-btn { background: none; border: none; color: var(--sub); font-size: 13px; cursor: pointer; padding: 8px 12px; }
+
+  .loading-box { text-align: center; padding: 100px 20px; }
+  .spinner {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 3px solid #2d2d33; border-top-color: var(--red);
+    margin: 0 auto 18px; animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--sub); font-size: 14px; letter-spacing: 1px; }
+
+  .result-header { text-align: center; padding: 10px 8px 16px; }
+  .result-kicker { color: var(--red); font-size: 13px; letter-spacing: 2px; margin-bottom: 10px; }
+  .result-type { font-size: 34px; font-weight: 900; margin: 0 0 8px; color: #fff; letter-spacing: 2px; }
+  .result-type .red { color: var(--red); }
+  .result-quote {
+    font-size: 15px; line-height: 1.75; color: #d4d4d8;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px; margin: 14px 0 18px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px 18px;
+    margin-bottom: 16px;
+  }
+  .panel h3 { margin: 0 0 14px; font-size: 16px; letter-spacing: .5px; }
+  .panel p { font-size: 14px; line-height: 1.85; color: #c7c7ce; margin: 0; }
+  .panel ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.85; color: #c7c7ce; }
+  .bars { display: grid; gap: 12px; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 13px; color: #c7c7ce; margin-bottom: 6px; }
+  .bar-top strong { color: #fff; }
+  .bar-track { height: 9px; border-radius: 999px; background: #27272c; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: #52525b; width: 0%; transition: width .6s ease; }
+  .bar-fill.top { background: linear-gradient(90deg, #f08b8b, var(--red)); }
+  .share-tip { text-align: center; color: #71717a; font-size: 12px; margin: 16px 0 10px; line-height: 1.7; }
+  .host-footer { text-align: center; font-size: 11px; color: #5a5a63; padding: 18px 0 6px; }
+  .host-footer a { color: #7a7a85; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="badge">本心底色 · 自我觉察</div>
+      <h1>20题揭露你的<span class="red">本心</span></h1>
+      <p class="sub">贪？嗔？痴？惧？爱？恶？恨？<br/>你哪项占比最高？</p>
+      <div class="seven">
+        <span>贪</span><span>嗔</span><span>痴</span><span>惧</span><span>爱</span><span>恶</span><span>恨</span>
+      </div>
+      <button class="btn" onclick="startQuiz()">开始测试</button>
+      <p class="note">请按第一直觉作答。结果仅供自我觉察参考，不替代专业心理评估。</p>
+    </div>
+  </section>
+
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-top">
+      <div class="progress-head">
+        <span id="progress-text">第 1 / 20 题</span>
+        <span id="progress-percent">5%</span>
+      </div>
+      <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+    </div>
+    <div class="question-card">
+      <div>
+        <div id="q-index" class="q-index">QUESTION 01</div>
+        <h2 id="q-text" class="q-text"></h2>
+      </div>
+      <div id="options" class="options"></div>
+    </div>
+    <div class="back-row"><button class="text-btn" onclick="prevQuestion()">← 上一题</button></div>
+  </section>
+
+  <section id="screen-loading" class="screen">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-text">正在看清你的本心底色…</div>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen">
+    <div class="result-header">
+      <div class="result-kicker">YOUR INNER COLOR</div>
+      <div id="result-type" class="result-type"></div>
+      <div id="result-quote" class="result-quote"></div>
+    </div>
+
+    <div class="panel">
+      <h3>七项本心占比</h3>
+      <div id="bars" class="bars"></div>
+    </div>
+
+    <div class="panel">
+      <h3>你的底色画像</h3>
+      <p id="result-portrait"></p>
+    </div>
+
+    <div class="panel">
+      <h3>容易卡住的地方</h3>
+      <p id="result-trap"></p>
+    </div>
+
+    <div class="panel">
+      <h3>可以试的一小步</h3>
+      <ul id="result-advice"></ul>
+    </div>
+
+    <p class="share-tip">可截图保存结果，发给那个你想更懂的人。<br/>测试仅供自我觉察，不替代专业心理评估。</p>
+    <button class="btn ghost" onclick="restart()">重新测试</button>
+  </section>
+
+  <div class="host-footer">
+    本网站由<a href="https://www.maoziyun.com" target="_blank" rel="noopener">帽子云</a>提供加速和托管服务
+  </div>
+</div>
+
+<script>
+const TRAITS = {
+  greed:    { name: "贪" },
+  anger:    { name: "嗔" },
+  obsession:{ name: "痴" },
+  fear:     { name: "惧" },
+  love:     { name: "爱" },
+  aversion: { name: "恶" },
+  hate:     { name: "恨" }
+};
+
+const QUESTIONS = [
+  {
+    t: "深夜收到久未联系的人的消息，你第一反应更接近？",
+    o: [
+      { t: "先猜对方是不是有事相求", k: "greed" },
+      { t: "有点烦：早干嘛去了", k: "anger" },
+      { t: "忍不住回想以前的细节", k: "obsession" },
+      { t: "有点不安，不知道该怎么回", k: "fear" }
+    ]
+  },
+  {
+    t: "别人当众说了句让你不舒服的话，你更接近？",
+    o: [
+      { t: "表面不显，心里记很久", k: "hate" },
+      { t: "当场就想顶回去", k: "anger" },
+      { t: "先怀疑是不是自己哪里不对", k: "fear" },
+      { t: "觉得这人真让人反感，不想再接触", k: "aversion" }
+    ]
+  },
+  {
+    t: "你最容易对什么上头？",
+    o: [
+      { t: "想要更多、更好的东西", k: "greed" },
+      { t: "一段得不到回应的关系", k: "obsession" },
+      { t: "一个能保护自己的确定答案", k: "fear" },
+      { t: "被人真心需要的感觉", k: "love" }
+    ]
+  },
+  {
+    t: "一段关系结束时，你最难放下的是？",
+    o: [
+      { t: "自己付出的没收回", k: "greed" },
+      { t: "对方带来的刺痛感", k: "hate" },
+      { t: "那些没说完的话和想象", k: "obsession" },
+      { t: "熟悉感突然消失的空", k: "fear" }
+    ]
+  },
+  {
+    t: "看到别人过得比你好，你心里更常冒出？",
+    o: [
+      { t: "我也想要，凭什么没有", k: "greed" },
+      { t: "不服气，觉得对方不过如此", k: "anger" },
+      { t: "算了，反正我也不会被偏爱", k: "obsession" },
+      { t: "真心替对方高兴，也提醒自己", k: "love" }
+    ]
+  },
+  {
+    t: "当你被最信任的人辜负，你心里更常出现？",
+    o: [
+      { t: "想质问对方为什么这么对我", k: "anger" },
+      { t: "想彻底否定这个人，也不想再信", k: "hate" },
+      { t: "反复回放细节，走不出来", k: "obsession" },
+      { t: "对这类人产生强烈的排斥", k: "aversion" }
+    ]
+  },
+  {
+    t: "如果有一个按钮能让你看清“本心”，你最想先问？",
+    o: [
+      { t: "我到底最想要什么", k: "greed" },
+      { t: "我到底在怕什么", k: "fear" },
+      { t: "我为什么总是放不下", k: "obsession" },
+      { t: "我到底在排斥什么", k: "aversion" }
+    ]
+  },
+  {
+    t: "你心里最柔软的一块，通常留给？",
+    o: [
+      { t: "真正对你好、懂你的人", k: "love" },
+      { t: "曾经伤害过你、却让你忘不掉的人", k: "obsession" },
+      { t: "弱小、无辜、不会伤害你的东西", k: "love" },
+      { t: "其实很少对人打开", k: "aversion" }
+    ]
+  },
+  {
+    t: "排队时有人插到你前面，你的第一反应是？",
+    o: [
+      { t: "算了，多一事不如少一事", k: "fear" },
+      { t: "心里冒火，觉得这人没素质", k: "anger" },
+      { t: "冷冷看着，以后都看不起这种人", k: "aversion" },
+      { t: "想搞清楚他是不是有急事", k: "love" }
+    ]
+  },
+  {
+    t: "你买了一件很贵的东西，过几天发现降价了，你会？",
+    o: [
+      { t: "越想越亏，觉得亏掉的钱必须找补回来", k: "greed" },
+      { t: "很生气，觉得商家平台坑人", k: "anger" },
+      { t: "反复刷订单，心里过不去", k: "obsession" },
+      { t: "算了，买都买了，下次注意", k: "fear" }
+    ]
+  },
+  {
+    t: "朋友聚会里，你最容易注意到什么？",
+    o: [
+      { t: "谁混得最好、拿到了什么资源", k: "greed" },
+      { t: "谁说话阴阳怪气、让人不爽", k: "anger" },
+      { t: "某个人某个眼神是不是在针对我", k: "fear" },
+      { t: "谁落单了、谁需要被照顾", k: "love" }
+    ]
+  },
+  {
+    t: "你发现自己被小团体排除在外，更接近？",
+    o: [
+      { t: "先想我是不是哪里得罪人了", k: "fear" },
+      { t: "心里记下，以后不会再对他们好", k: "hate" },
+      { t: "觉得他们很虚伪，直接保持距离", k: "aversion" },
+      { t: "不服，想变得更厉害让他们高攀不起", k: "anger" }
+    ]
+  },
+  {
+    t: "深夜一个人时，你最常冒出的念头是？",
+    o: [
+      { t: "我什么时候才能拥有想要的生活", k: "greed" },
+      { t: "那件让我后悔的事为什么偏偏发生在我身上", k: "hate" },
+      { t: "我到底值不值得被爱", k: "fear" },
+      { t: "其实还是有人爱我的，慢慢来吧", k: "love" }
+    ]
+  },
+  {
+    t: "当别人向你示弱求助，你通常会？",
+    o: [
+      { t: "心软，很难拒绝", k: "love" },
+      { t: "先判断对方是不是有目的", k: "aversion" },
+      { t: "有点压力，怕自己处理不好", k: "fear" },
+      { t: "想起以前被利用的经历，先保持距离", k: "hate" }
+    ]
+  },
+  {
+    t: "你最容易因为什么事失眠？",
+    o: [
+      { t: "想要的东西还没得到", k: "greed" },
+      { t: "被人冒犯或气不过", k: "anger" },
+      { t: "反复回想某句话某个画面", k: "obsession" },
+      { t: "担心明天会出什么差错", k: "fear" }
+    ]
+  },
+  {
+    t: "如果讨厌一个人，你会怎么做？",
+    o: [
+      { t: "表面不动声色，心里已经拉黑", k: "hate" },
+      { t: "直接冷脸，不想演", k: "anger" },
+      { t: "尽量避开，不想有任何交集", k: "aversion" },
+      { t: "只要不伤害我，随他去吧", k: "love" }
+    ]
+  },
+  {
+    t: "面对一个很诱人但风险很大的机会，你更接近？",
+    o: [
+      { t: "先算能拿到多少，值得就冲", k: "greed" },
+      { t: "很怕踩坑，宁可错过", k: "fear" },
+      { t: "如果是我执着的方向，明知有坑也想试", k: "obsession" },
+      { t: "先看这件事会不会伤害到别人", k: "love" }
+    ]
+  },
+  {
+    t: "别人夸你时，你心里更常想？",
+    o: [
+      { t: "他是不是有事求我，或者只是客套", k: "aversion" },
+      { t: "终于有人看到我的好了，想听更多", k: "greed" },
+      { t: "其实我没那么好，甚至有点心虚", k: "fear" },
+      { t: "谢谢他，心情会好一会儿", k: "love" }
+    ]
+  },
+  {
+    t: "你觉得自己最不擅长处理哪种情绪？",
+    o: [
+      { t: "嫉妒：看到别人拥有我想要的", k: "anger" },
+      { t: "不甘：我付出那么多却没回报", k: "hate" },
+      { t: "焦虑：事情没按我想的发展", k: "fear" },
+      { t: "依恋：明知道不合适还放不下", k: "obsession" }
+    ]
+  },
+  {
+    t: "你觉得自己内心最缺的一块是？",
+    o: [
+      { t: "更多安全感：怕被丢下、怕失控", k: "fear" },
+      { t: "更深的连接：想被真正理解", k: "love" },
+      { t: "更清楚的边界：不想再被冒犯", k: "aversion" },
+      { t: "更彻底的释怀：不想再记恨", k: "hate" }
+    ]
+  }
+];
+
+const COPY = {
+  greed: {
+    quote: "你心里最常响起的一句话是：还不够，还想要。",
+    portrait: "你对生活有很强的占有欲和向上欲，看到更好的东西会本能地想抓住。你并不一定贪心，但很怕匮乏、怕错过、怕自己最后什么都没有。",
+    trap: "容易把“想要”误当成“需要”，越追越累；得到之后短暂满足，很快又开始看下一个。",
+    advice: ["做决定前先问：我是真的需要，还是只是怕没有？", "把“还想要”拆成一个具体、可完成的小目标。", "每周留一次不消费、不比较的空白时间。"]
+  },
+  anger: {
+    quote: "你不是脾气差，你只是对不公和怠慢特别敏感。",
+    portrait: "你心里有一团火，遇到被冒犯、被敷衍、被不公平对待时，反应会比别人更快。你重边界，也希望世界按道理运转。",
+    trap: "火来得快也伤自己；有时对方还没意识到问题，你已经先把自己点着了。",
+    advice: ["情绪上来先延迟10分钟再回应，把“我很气”和“我要说什么”分开。", "把愤怒翻译成具体请求，而不是指责。", "用运动或书写把火从关系里导出去。"]
+  },
+  obsession: {
+    quote: "你最难的不是开始，是放下。",
+    portrait: "你重感情、重记忆，对没完成的事、没得到回应的人、没说完的话特别容易反复回放。你不是不清醒，只是心里那根线很难自己剪断。",
+    trap: "容易把执念当成深情，把反复回想当成解决问题；越放不下，越难开始新的。",
+    advice: ["给“反复想”设一个固定时间，比如每天15分钟，其他时间先搁置。", "写下来：我放不下的是这个人，还是我当时没被满足的期待？", "做一件和旧故事无关的新事，哪怕很小。"]
+  },
+  fear: {
+    quote: "你不是胆小，你只是太早学会先预判风险。",
+    portrait: "你对不确定很敏感，做决定前会先想最坏结果。你谨慎、会保护自己，也常常在事情还没发生前就先紧张。",
+    trap: "为了安全，可能错过本来可以尝试的机会；也容易把“小心”变成“先拒绝”。",
+    advice: ["把担心写下来，区分“真实风险”和“脑内预演”。", "做一个小到不会失控的尝试，而不是一次赌上全部。", "给自己设止损点，有退路时反而更敢走。"]
+  },
+  love: {
+    quote: "你心里最柔软的地方，愿意留给具体的人。",
+    portrait: "你共情力强，能被小事打动，也愿意真心对人好。你相信连接，容易心软，常常先看到别人身上的难处。",
+    trap: "容易把“爱”变成过度付出，忽略自己；也可能因为太想被需要，而留在消耗你的关系里。",
+    advice: ["付出前先问自己：我是愿意，还是在换？", "把一条边界说出口，爱不等于无限让渡。", "先照顾好自己的能量，再谈照顾别人。"]
+  },
+  aversion: {
+    quote: "你心里有一把很清楚的尺：什么可以，什么不行。",
+    portrait: "你对虚伪、越界、伤害有很强的排斥感，价值判断清晰。你不太容易随便妥协，也不喜欢勉强自己融入不舒服的环境。",
+    trap: "排斥来得太快时，可能把人和事一棍子打死，失去了解的机会；也容易显得冷。",
+    advice: ["先区分“我不喜欢”和“这一定坏”，给自己一次核实的机会。", "拒绝时说得更具体，减少不必要的对抗。", "保留底线，但也给值得的人一点解释空间。"]
+  },
+  hate: {
+    quote: "你不是记仇，你只是受过的伤太具体。",
+    portrait: "你对伤害的记忆很深，被辜负后很难当没发生过。你重信任，一旦被破坏，防御会立刻升起来。",
+    trap: "恨会让你一直和过去绑在一起；对方可能早走了，你还在原地反复疼。",
+    advice: ["写一封不寄出的信，把没说完的话说完。", "把“我要他后悔”换成“我要自己不再被这件事拖住”。", "允许自己不再信任某个人，但别因此否定所有关系。"]
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+function startQuiz() {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  showScreen("screen-quiz");
+  renderQuestion();
+}
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+  const percent = Math.round(((current + 1) / total) * 100);
+  document.getElementById("progress-text").textContent = `第 ${current + 1} / ${total} 题`;
+  document.getElementById("progress-percent").textContent = `${percent}%`;
+  document.getElementById("progress-bar").style.width = `${percent}%`;
+  document.getElementById("q-index").textContent = `QUESTION ${String(current + 1).padStart(2, "0")}`;
+  document.getElementById("q-text").textContent = q.t;
+
+  const optionsEl = document.getElementById("options");
+  optionsEl.innerHTML = "";
+  q.o.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    if (answers[current] === idx) btn.classList.add("selected");
+    btn.innerHTML = `<span>${opt.t}</span><span>›</span>`;
+    btn.onclick = () => chooseOption(idx);
+    optionsEl.appendChild(btn);
+  });
+}
+function chooseOption(idx) {
+  answers[current] = idx;
+  setTimeout(() => {
+    if (current < QUESTIONS.length - 1) {
+      current++;
+      renderQuestion();
+    } else {
+      showScreen("screen-loading");
+      setTimeout(renderResult, 1600);
+    }
+  }, 150);
+}
+function prevQuestion() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+function calcScores() {
+  const scores = { greed:0, anger:0, obsession:0, fear:0, love:0, aversion:0, hate:0 };
+  QUESTIONS.forEach((q, i) => {
+    if (answers[i] !== null) scores[q.o[answers[i]].k] += 1;
+  });
+  return scores;
+}
+function renderResult() {
+  const scores = calcScores();
+  const total = QUESTIONS.length;
+  const sorted = Object.keys(scores).sort((a,b) => scores[b] - scores[a]);
+  const topKey = sorted[0];
+  const secondKey = sorted[1];
+  const topName = TRAITS[topKey].name;
+  const secondName = TRAITS[secondKey].name;
+
+  document.getElementById("result-type").innerHTML = `你的本心底色：<span class="red">${topName}</span>`;
+  document.getElementById("result-quote").textContent =
+    `${COPY[topKey].quote} 你的第二底色是「${secondName}」。`;
+
+  document.getElementById("result-portrait").textContent = COPY[topKey].portrait;
+  document.getElementById("result-trap").textContent = COPY[topKey].trap;
+
+  const adviceEl = document.getElementById("result-advice");
+  adviceEl.innerHTML = "";
+  COPY[topKey].advice.forEach(a => {
+    const li = document.createElement("li");
+    li.textContent = a;
+    adviceEl.appendChild(li);
+  });
+
+  const max = Math.max(...Object.values(scores), 1);
+  const barsEl = document.getElementById("bars");
+  barsEl.innerHTML = Object.keys(TRAITS).map(key => {
+    const pctOfMax = Math.round((scores[key] / max) * 100);
+    const share = Math.round((scores[key] / total) * 100);
+    const isTop = key === topKey;
+    return `
+      <div class="bar-item">
+        <div class="bar-top">
+          <span>${TRAITS[key].name}</span>
+          <strong>${scores[key]} 票 · ${share}%</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill ${isTop ? "top" : ""}" style="width:${pctOfMax}%"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  showScreen("screen-result");
+}
+function restart() { startQuiz(); }
+</script>
+</body>
+</html>
