@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>恋爱安全感与相处模式测试</title>
+<style>
+  :root {
+    --bg: #fbf6f4;
+    --card: #ffffff;
+    --ink: #3f3336;
+    --sub: #8a777c;
+    --rose: #c97b84;
+    --rose-deep: #a95f69;
+    --rose-soft: #f4e3e5;
+    --line: #efe3e4;
+    --gold: #b98a5e;
+    --ok: #6f9b82;
+    --warn: #c98a5b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 50% 0%, #f7e9ea 0%, var(--bg) 45%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+  }
+  .screen { display: none; animation: fadeIn .35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 首页 */
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 34px 24px 28px;
+    box-shadow: 0 12px 30px rgba(169, 95, 105, 0.08);
+    text-align: center;
+    margin-top: 28px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--rose-soft);
+    color: var(--rose-deep);
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 26px;
+    line-height: 1.35;
+    margin: 0 0 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+  .sub {
+    color: var(--sub);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 24px;
+  }
+  .meta {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+    color: var(--sub);
+    font-size: 12px;
+  }
+  .meta span {
+    background: #faf1f1;
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-deep) 100%);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(169, 95, 105, 0.25);
+  }
+  .btn:active { transform: scale(.99); }
+  .btn.ghost {
+    background: #fff;
+    color: var(--rose-deep);
+    border: 1px solid var(--rose-soft);
+    box-shadow: none;
+    margin-top: 12px;
+  }
+  .note {
+    font-size: 12px;
+    color: #a9979b;
+    margin-top: 18px;
+    line-height: 1.6;
+  }
+
+  /* 答题页 */
+  .quiz-top {
+    margin: 12px 0 18px;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--sub);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #f0e4e5;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d9969f, var(--rose-deep));
+    transition: width .25s ease;
+  }
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 24px 20px 20px;
+    box-shadow: 0 10px 24px rgba(169, 95, 105, 0.07);
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .q-index {
+    font-size: 12px;
+    color: var(--rose);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 20px;
+    line-height: 1.55;
+    font-weight: 600;
+    margin: 0 0 22px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: #fffdfd;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all .15s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .option:active, .option.selected {
+    border-color: var(--rose);
+    background: var(--rose-soft);
+    color: var(--rose-deep);
+  }
+  .option .num {
+    font-size: 12px;
+    color: var(--sub);
+    margin-right: 8px;
+  }
+  .back-row {
+    margin-top: 14px;
+    text-align: center;
+  }
+  .text-btn {
+    background: none;
+    border: none;
+    color: var(--sub);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 8px 12px;
+  }
+
+  /* Loading */
+  .loading-box {
+    text-align: center;
+    padding: 100px 20px;
+  }
+  .spinner {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 3px solid #f0dfe1;
+    border-top-color: var(--rose-deep);
+    margin: 0 auto 18px;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--sub); font-size: 14px; letter-spacing: .5px; }
+
+  /* 结果页 */
+  .result-header {
+    text-align: center;
+    padding: 10px 8px 18px;
+  }
+  .result-kicker {
+    color: var(--rose);
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .result-type {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    color: var(--rose-deep);
+  }
+  .result-quote {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 0 18px;
+    box-shadow: 0 8px 20px rgba(169, 95, 105, 0.06);
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 20px rgba(169, 95, 105, 0.05);
+  }
+  .panel h3 {
+    margin: 0 0 14px;
+    font-size: 16px;
+    letter-spacing: .3px;
+  }
+  .radar-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0 8px;
+  }
+  .dim-bars {
+    display: grid;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .bar-item .bar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--sub);
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    height: 8px;
+    background: #f3e8e9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d8a2aa, var(--rose-deep));
+    width: 0%;
+  }
+  .bar-fill.health {
+    background: linear-gradient(90deg, #a9c9b8, var(--ok));
+  }
+  .panel p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #5a4a4e;
+    margin: 0;
+  }
+  .panel ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #5a4a4e;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .share-tip {
+    text-align: center;
+    color: var(--sub);
+    font-size: 12px;
+    margin: 18px 0 10px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 首页 -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="badge">亲密关系 · 依恋模式测评</div>
+      <h1>恋爱安全感与<br/>相处模式测试</h1>
+      <p class="sub">为什么有人在爱里总想确认，有人却下意识后退？<br/>24 道题，看看你在亲密关系里的真实模式。</p>
+      <div class="meta">
+        <span>24 道题</span>
+        <span>约 3 分钟</span>
+        <span>4 维雷达报告</span>
+      </div>
+      <button class="btn" onclick="startQuiz()">开始测试</button>
+      <p class="note">请凭第一直觉作答，没有标准答案。测试结果仅供自我觉察参考。</p>
+    </div>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-top">
+      <div class="progress-head">
+        <span id="progress-text">第 1 / 24 题</span>
+        <span id="progress-percent">4%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div>
+        <div id="q-index" class="q-index">QUESTION 01</div>
+        <h2 id="q-text" class="q-text"></h2>
+      </div>
+      <div id="options" class="options"></div>
+    </div>
+
+    <div class="back-row">
+      <button class="text-btn" onclick="prevQuestion()">← 上一题</button>
+    </div>
+  </section>
+
+  <!-- 加载页 -->
+  <section id="screen-loading" class="screen">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-text">正在分析你的关系模式…</div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="screen-result" class="screen">
+    <div class="result-header">
+      <div class="result-kicker">YOUR RELATIONSHIP PATTERN</div>
+      <div id="result-type" class="result-type"></div>
+      <div id="result-quote" class="result-quote"></div>
+    </div>
+
+    <div class="panel">
+      <h3>四维模式分布</h3>
+      <div class="radar-wrap">
+        <svg id="radar" width="280" height="260" viewBox="0 0 300 280" aria-label="四维雷达图"></svg>
+      </div>
+      <div id="dim-bars" class="dim-bars"></div>
+    </div>
+
+    <div class="panel">
+      <h3>你的恋爱画像</h3>
+      <p id="result-portrait"></p>
+    </div>
+
+    <div class="panel">
+      <h3>容易卡住的地方</h3>
+      <p id="result-trap"></p>
+    </div>
+
+    <div class="panel">
+      <h3>可以试的一小步</h3>
+      <ul id="result-advice"></ul>
+    </div>
+
+    <p class="share-tip">可以截图保存报告，发给那个你想更懂的人。<br/>测试仅供自我觉察，不替代专业心理咨询。</p>
+    <button class="btn ghost" onclick="restart()">重新测试</button>
+  </section>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  // A 依恋焦虑
+  { d: "A", r: false, t: "对方回消息慢了，我会忍不住反复看手机。" },
+  { d: "A", r: false, t: "关系里一旦有点冷淡，我就会担心是不是要被丢下。" },
+  { d: "A", r: false, t: "我常常需要对方反复确认“还爱我”才安心。" },
+  { d: "A", r: false, t: "对方情绪不好时，我会立刻紧张是不是自己哪里做错了。" },
+  { d: "A", r: true,  t: "即使对方暂时没空陪我，我也能安心做自己的事。" },
+  { d: "A", r: true,  t: "短暂的联系减少，不会让我怀疑这段关系的稳定。" },
+
+  // B 依恋回避
+  { d: "B", r: false, t: "关系靠得太近时，我会下意识想拉开一点距离。" },
+  { d: "B", r: false, t: "遇到难过的事，我更习惯自己消化而不是找伴侣倾诉。" },
+  { d: "B", r: false, t: "我不太喜欢对方过多追问我的行踪或感受。" },
+  { d: "B", r: false, t: "需要长期承诺的话题，会让我有点想逃开。" },
+  { d: "B", r: true,  t: "我愿意在伴侣面前展现脆弱和真实需求。" },
+  { d: "B", r: true,  t: "依赖伴侣让我觉得自然，而不是有压力。" },
+
+  // C 界限感（越高越健康）
+  { d: "C", r: false, t: "我能清楚说出自己不能接受的行为底线。" },
+  { d: "C", r: true,  t: "为了不吵架，我常常委屈自己答应对方的要求。" },
+  { d: "C", r: false, t: "恋爱后，我依然能保留自己的朋友和独处时间。" },
+  { d: "C", r: true,  t: "我很难对伴侣说“不”，怕对方不高兴。" },
+  { d: "C", r: false, t: "我能分清“对方的心情”和“我的责任”。" },
+  { d: "C", r: true,  t: "只要对方需要，我常会放下自己的计划去配合。" },
+
+  // D 自我价值（越高越健康）
+  { d: "D", r: false, t: "即使伴侣很优秀，我也觉得自己值得被好好对待。" },
+  { d: "D", r: false, t: "对方的态度，很少动摇我对自己的整体评价。" },
+  { d: "D", r: false, t: "被拒绝或冷落时，我会难过，但不会觉得自己一无是处。" },
+  { d: "D", r: false, t: "我不需要通过不断讨好来换得对方的喜欢。" },
+  { d: "D", r: false, t: "我可以在关系里表达需求，而不觉得是在“添麻烦”。" },
+  { d: "D", r: false, t: "一段关系的好坏，不能定义我作为一个人的价值。" }
+];
+
+const OPTIONS = [
+  { v: 1, label: "非常不同意" },
+  { v: 2, label: "不太同意" },
+  { v: 3, label: "一般 / 说不清" },
+  { v: 4, label: "比较同意" },
+  { v: 5, label: "非常同意" }
+];
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+const TYPE_COPY = {
+  "安全型": {
+    quote: "你既能靠近，也能做自己。这不是运气，是你给关系留出了呼吸感。",
+    portrait: "你在亲密关系里相对稳定：需要对方时愿意开口，也能接受对方有自己的节奏。你不太靠反复确认来获得安全感，也不会因为关系变近就本能后退。对你来说，亲密和独立不是对立面。",
+    trap: "安全型也会在高压时期短暂失衡。你容易默认“对方应该和我一样能沟通”，当对方进入回避或焦虑状态时，你可能会低估对方的害怕，或者因为自己稳而承担过多安抚责任。",
+    advice: [
+      "把“我需要一点自己的时间”说成具体安排，而不是突然消失。",
+      "当对方反复确认时，先给一句明确回应，再讨论模式，而不是只讲道理。",
+      "别把“我比较稳”变成必须一直兜底的理由，你也可以提出自己的需求。"
+    ]
+  },
+  "焦虑型": {
+    quote: "你不是太粘人，你只是太习惯用紧张来确认爱还在不在。",
+    portrait: "你对关系的变化很敏感，能很快察觉对方的语气、回复速度和情绪温度。你重视连接，愿意投入，也很会照顾对方的感受。但当联系变少或态度变冷，你的大脑会自动补全最坏剧本，于是想通过追问、试探或反复确认来换一点安心。",
+    trap: "你容易把“对方暂时抽离”误读成“我不重要”，然后越焦虑越想抓紧。短期看，追问能换来回应；长期看，对方可能感到压力而更后退，你则更不安，形成拉扯循环。",
+    advice: [
+      "焦虑上来时，先给自己 10 分钟再发消息，把“我现在很慌”和“事实是什么”分开写。",
+      "把试探换成直接请求，例如“我今天有点不安，能不能给我一句明确的话”。",
+      "保留一件与伴侣无关、能让你回到自己节奏的事，每周固定做。"
+    ]
+  },
+  "回避型": {
+    quote: "你不是不需要爱，你只是太早学会了自己扛。",
+    portrait: "你习惯独立，遇到问题先自己消化。关系靠近到一定程度时，你会本能想保留空间，不太喜欢被追问感受，也不太愿意展示脆弱。你并非冷漠，只是亲密对你来说意味着一种需要警惕的失控感。",
+    trap: "你容易在压力大或关系变近时抽离，而对方会把你的沉默理解成不在乎。你越想“自己处理完再说”，对方越可能追着要答案，于是你更想退。很多遗憾不是不爱，而是撤退得太早。",
+    advice: [
+      "不需要立刻掏心，但可以先给一句“我需要缓一下，晚点我会回来聊”。",
+      "每周主动分享一件很小的事，练习让伴侣参与你的内在世界。",
+      "把“我自己能行”改成“我可以先试，但也可以让你知道我在难什么”。"
+    ]
+  },
+  "恐惧-回避型": {
+    quote: "你一边很想要靠近，一边又怕靠近之后会受伤。",
+    portrait: "你对亲密有很强的渴望，也对受伤高度警觉。关系远时你会想念、会焦虑；关系真正靠近时，你又可能突然想退、想冷下来。你常常在“想要确认”和“别太依赖”之间来回拉扯，自己也很累。",
+    trap: "你容易把“靠近”与“危险”绑在一起：先追着要确定，得到后又怀疑；或者先推开，再因为对方真的远了而慌。对方很难判断你到底要什么，你也容易觉得自己“怎么都不对”。",
+    advice: [
+      "把矛盾说出来，而不是用推拉行动让对方猜：“我既想靠近，也有点害怕，这和你无关。”",
+      "在情绪高点先暂停做决定，等身体平静后再回复关系里的关键消息。",
+      "选一个稳定、愿意沟通的人练习小剂量坦诚，而不是一次交付全部。"
+    ]
+  },
+  "偏焦虑混合型": {
+    quote: "你很想要确定的回应，但也在一部分时刻提醒自己别太依赖。",
+    portrait: "你的关系模式里，焦虑和回避都在场，只是焦虑更常浮上来。你会关注对方的细节变化，也需要确认；同时你又不太愿意完全暴露脆弱，偶尔会用“算了，我自己也行”来保护自己。",
+    trap: "你容易在“想问清楚”和“怕自己太卑微”之间摇摆：先追问，再后悔；或者明明很在意，却突然装作无所谓。对方接收到的信号可能不一致。",
+    advice: [
+      "把“我没事”和“我其实很在意”区分开，练习用一句话说出真实状态。",
+      "提出需求时用具体请求代替测试，例如“今晚能不能陪我聊十分钟”。",
+      "记录一次“我没有立刻追问，关系也没有完蛋”的经历，打破灾难化预期。"
+    ]
+  },
+  "偏回避混合型": {
+    quote: "你习惯先保护自己，但心里并不是没有期待。",
+    portrait: "你的关系模式里，回避和焦虑都在场，只是你更常先退一步。你重视空间和自主，不太喜欢被追问；同时你并非完全不在乎，偶尔也会因为对方的冷淡而暗自不安，只是不太会表现出来。",
+    trap: "你容易用“冷静”“独立”盖住真实在意，等对方真的走远又开始内耗。你可能嘴上说无所谓，心里却反复回放细节，但又不愿意先开口。",
+    advice: [
+      "退开之前先告知，而不是消失：“我现在需要整理一下，不是不想理你。”",
+      "允许自己说一句不完美但真实的话：“我其实有点在意，只是不太会表达。”",
+      "把独处需求安排成可预期的节奏，减少对方的不确定感。"
+    ]
+  }
+};
+
+function startQuiz() {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  showScreen("screen-quiz");
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+  const percent = Math.round(((current + 1) / total) * 100);
+
+  document.getElementById("progress-text").textContent = `第 ${current + 1} / ${total} 题`;
+  document.getElementById("progress-percent").textContent = `${percent}%`;
+  document.getElementById("progress-bar").style.width = `${percent}%`;
+  document.getElementById("q-index").textContent = `QUESTION ${String(current + 1).padStart(2, "0")}`;
+  document.getElementById("q-text").textContent = q.t;
+
+  const optionsEl = document.getElementById("options");
+  optionsEl.innerHTML = "";
+  OPTIONS.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    if (answers[current] === opt.v) btn.classList.add("selected");
+    btn.innerHTML = `<span><span class="num">${opt.v}</span>${opt.label}</span><span>›</span>`;
+    btn.onclick = () => chooseOption(opt.v);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function chooseOption(value) {
+  answers[current] = value;
+  const selected = document.querySelectorAll(".option")[value - 1];
+  if (selected) selected.classList.add("selected");
+
+  setTimeout(() => {
+    if (current < QUESTIONS.length - 1) {
+      current++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 180);
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  if (answers.some(a => a === null)) {
+    alert("还有题目没有作答，请返回检查。");
+    return;
+  }
+  showScreen("screen-loading");
+  setTimeout(renderResult, 2200);
+}
+
+function calcScores() {
+  const sums = { A: 0, B: 0, C: 0, D: 0 };
+  const counts = { A: 0, B: 0, C: 0, D: 0 };
+
+  QUESTIONS.forEach((q, idx) => {
+    let s = answers[idx];
+    if (q.r) s = 6 - s;
+    sums[q.d] += s;
+    counts[q.d] += 1;
+  });
+
+  return {
+    A: +(sums.A / counts.A).toFixed(1),
+    B: +(sums.B / counts.B).toFixed(1),
+    C: +(sums.C / counts.C).toFixed(1),
+    D: +(sums.D / counts.D).toFixed(1)
+  };
+}
+
+function level(v) {
+  if (v <= 2.4) return "low";
+  if (v <= 3.5) return "mid";
+  return "high";
+}
+
+function decideType(scores) {
+  const aLv = level(scores.A);
+  const bLv = level(scores.B);
+
+  if (aLv === "low" && bLv === "low") return "安全型";
+  if (aLv === "high" && bLv === "high") return "恐惧-回避型";
+  if (aLv === "high" && bLv !== "high") return "焦虑型";
+  if (bLv === "high" && aLv !== "high") return "回避型";
+  return scores.A >= scores.B ? "偏焦虑混合型" : "偏回避混合型";
+}
+
+function renderResult() {
+  const scores = calcScores();
+  const type = decideType(scores);
+  const copy = TYPE_COPY[type];
+
+  document.getElementById("result-type").textContent = type;
+  document.getElementById("result-quote").textContent = `“${copy.quote}”`;
+  document.getElementById("result-portrait").textContent = copy.portrait;
+  document.getElementById("result-trap").textContent = copy.trap;
+
+  const adviceEl = document.getElementById("result-advice");
+  adviceEl.innerHTML = "";
+  copy.advice.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    adviceEl.appendChild(li);
+  });
+
+  drawRadar(scores);
+  renderBars(scores);
+  showScreen("screen-result");
+}
+
+function drawRadar(scores) {
+  const svg = document.getElementById("radar");
+  const cx = 150, cy = 140, maxR = 96;
+  const dims = [
+    { key: "A", label: "依恋焦虑", angle: -90 },
+    { key: "B", label: "依恋回避", angle: 0 },
+    { key: "C", label: "界限感", angle: 90 },
+    { key: "D", label: "自我价值", angle: 180 }
+  ];
+
+  const polar = (angleDeg, r) => {
+    const rad = angleDeg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  };
+
+  let html = "";
+
+  // 网格
+  [1, 2, 3, 4, 5].forEach(levelVal => {
+    const r = (levelVal / 5) * maxR;
+    const pts = dims.map(d => polar(d.angle, r).map(n => n.toFixed(1)).join(",")).join(" ");
+    html += `<polygon points="${pts}" fill="none" stroke="#efe3e4" stroke-width="1"/>`;
+  });
+
+  // 轴线
+  dims.forEach(d => {
+    const [x, y] = polar(d.angle, maxR);
+    html += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#efe3e4" stroke-width="1"/>`;
+  });
+
+  // 数据多边形
+  const dataPts = dims.map(d => {
+    const val = Math.max(1, scores[d.key]);
+    const r = (val / 5) * maxR;
+    return polar(d.angle, r).map(n => n.toFixed(1)).join(",");
+  }).join(" ");
+  html += `<polygon points="${dataPts}" fill="rgba(201,123,132,0.28)" stroke="#a95f69" stroke-width="2"/>`;
+
+  // 数据点
+  dims.forEach(d => {
+    const val = Math.max(1, scores[d.key]);
+    const r = (val / 5) * maxR;
+    const [x, y] = polar(d.angle, r);
+    html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#a95f69"/>`;
+  });
+
+  // 标签
+  dims.forEach(d => {
+    const [x, y] = polar(d.angle, maxR + 24);
+    let anchor = "middle";
+    if (d.key === "B") anchor = "start";
+    if (d.key === "D") anchor = "end";
+    html += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}" font-size="12" fill="#8a777c">${d.label}</text>`;
+    html += `<text x="${x.toFixed(1)}" y="${(y + 19).toFixed(1)}" text-anchor="${anchor}" font-size="11" fill="#a95f69" font-weight="600">${scores[d.key].toFixed(1)}</text>`;
+  });
+
+  svg.innerHTML = html;
+}
+
+function renderBars(scores) {
+  const container = document.getElementById("dim-bars");
+  const items = [
+    { label: "依恋焦虑（越低越稳）", key: "A", health: false },
+    { label: "依恋回避（越低越近）", key: "B", health: false },
+    { label: "界限感（越高越清晰）", key: "C", health: true },
+    { label: "自我价值（越高越稳）", key: "D", health: true }
+  ];
+
+  container.innerHTML = items.map(item => {
+    const val = scores[item.key];
+    const width = Math.round((val / 5) * 100);
+    return `
+      <div class="bar-item">
+        <div class="bar-top">
+          <span>${item.label}</span>
+          <strong>${val.toFixed(1)}</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill ${item.health ? "health" : ""}" style="width:${width}%"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function restart() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
